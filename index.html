@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 生日神秘之旅 🎂</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* 開場宣誓視窗 */
+        .oath-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: fadeIn 0.5s ease-in;
+        }
+        .oath-overlay.hidden {
+            display: none;
+        }
+        .oath-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+        .oath-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .oath-header h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .oath-header p {
+            color: #999;
+            font-size: 1em;
+        }
+        .oath-content {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .oath-content h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        .oath-list {
+            list-style: none;
+            padding: 0;
+        }
+        .oath-list li {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 12px;
+            padding-left: 25px;
+            position: relative;
+            font-size: 1.05em;
+        }
+        .oath-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .oath-sign {
+            margin-bottom: 20px;
+        }
+        .oath-sign label {
+            display: block;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        .oath-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .oath-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .oath-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .oath-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .oath-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .oath-warning {
+            text-align: center;
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 0.9em;
+            display: none;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto;
+            display: none;
+        }
+        .container.active {
+            display: block;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-in;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p { font-size: 1.2em; opacity: 0.9; }
+        .header .challenger-name {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .progress-bar {
+            background: white;
+            border-radius: 20px;
+            height: 40px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .stage-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .stage-card.locked {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: blur(3px);
+        }
+        .stage-card.completed {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        .stage-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .stage-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        .stage-card.completed .stage-number {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .stage-title { flex: 1; }
+        .stage-title h2 {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        .clue-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .clue-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        .clue-box p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+        .mystery-lock {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .mystery-lock .lock-icon {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+        .stage-status { font-size: 2em; }
+        .upload-section { margin-top: 20px; }
+        .photo-preview {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .upload-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .confirm-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: none;
+        }
+        .confirm-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+        input[type="file"] { display: none; }
+        
+        .quiz-section {
+            display: none;
+            text-align: center;
+        }
+        .quiz-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .quiz-box h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        .quiz-box p {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .quiz-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .quiz-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .quiz-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .quiz-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .quiz-error {
+            color: #e74c3c;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .final-video { display: none; text-align: center; }
+        .final-video video {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin: 20px 0;
+        }
+        .final-message {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        .final-message h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+        .final-message p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear infinite;
+        }
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 480px) {
+            .oath-box { padding: 30px 20px; }
+            .header h1 { font-size: 2em; }
+            .stage-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 宣誓視窗 -->
+    <div class="oath-overlay" id="oathOverlay">
+        <div class="oath-box">
+            <div class="oath-header">
+                <h1>📜 挑戰者宣誓書</h1>
+                <p>在開始今天的冒險之前...</p>
+            </div>
+            
+            <div class="oath-content">
+                <h3>請大聲朗讀並承諾以下三件事：</h3>
+                <ul class="oath-list">
+                    <li>我今天會聽從旅伴的指示參與挑戰，旅伴說的話我絕不違背。</li>
+                    <li>我一定會努力破解所有任務並成為最終倖存者。</li>
+                    <li>我愛我的旅伴，一輩子忠誠且永遠都好愛好愛旅伴簡宇揚。</li>
+                </ul>
+            </div>
+            
+            <div class="oath-sign">
+                <label>請輸入你的姓名以表示確認參加：</label>
+                <input type="text" class="oath-input" id="challengerName" placeholder="請輸入姓名">
+            </div>
+            
+            <button class="oath-btn" id="startChallenge" disabled>開始挑戰</button>
+            <p class="oath-warning" id="oathWarning">請先輸入姓名</p>
+        </div>
+    </div>
+
+    <!-- 主要內容 -->
+    <div class="container" id="mainContainer">
+        <div class="header">
+            <h1>🎂 生日神秘之旅 🎂</h1>
+            <p>今天有五個神秘任務等著你...</p>
+            <div class="challenger-name">
+                挑戰者：<span id="displayName"></span>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">0/5 完成</div>
+        </div>
+
+        <!-- 第一關 -->
+        <div class="stage-card" id="stage1">
+            <div class="stage-header">
+                <div class="stage-number">1</div>
+                <div class="stage-title">
+                    <h2>🎯 第一個任務</h2>
+                </div>
+                <div class="stage-status">🔓</div>
+            </div>
+            <div class="clue-box">
+                <h3>💭 回憶線索</h3>
+                <p>曾經說好要一起牽手做的事情<br>
+                你說想要我們單獨的時候來一次</p>
+            </div>
+            <div class="upload-section">
+                <p style="text-align: center; color: #666; margin: 15px 0;">📸 到達目的地後，拍一張照片證明你成功了！</p>
+                <input type="file" id="upload1" accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('upload1').click()">📷 上傳任務照片</button>
+                <img class="photo-preview" id="preview1">
+                <button class="confirm-btn" id="confirm1" onclick="completeStage(1)">✓ 完成任務</button>
+            </div>
+        </div>
+
+        <!-- 第二關 -->
+        <div class="stage-card locked" id="stage2">
+            <div class="mystery-lock">
+                <div class="lock-icon">🔒</div>
+                <p>完成第一個任務後解鎖</p>
+            </div>
+        </div>
+
+        <!-- 第三關 -->
+        <div class="stage-card locked" id="stage3">
+            <div class="mystery-lock">
+                <div class="lock-icon">🔒</div>
+                <p>完成第二個任務後解鎖</p>
+            </div>
+        </div>
+
+        <!-- 第四關 -->
+        <div class="stage-card locked" id="stage4">
+            <div class="mystery-lock">
+                <div class="lock-icon">🔒</div>
+                <p>完成第三個任務後解鎖</p>
+            </div>
+        </div>
+
+        <!-- 第五關 -->
+        <div class="stage-card locked" id="stage5">
+            <div class="mystery-lock">
+                <div class="lock-icon">🔒</div>
+                <p>完成第四個任務後解鎖</p>
+            </div>
+        </div>
+
+        <!-- 最終猜謎 -->
+        <div class="quiz-section" id="quizSection">
+            <div class="quiz-box">
+                <h2>🎁 最後一個問題</h2>
+                <p>你已經快完成了所有任務<br>請你前往我們一致認為最棒的「聖地」<br>並在該地點回答這個最後的問題：</p>
+                <h3 style="color: #667eea; margin: 20px 0; font-size: 1.5em;">今天是簡宇揚的誰生日？</h3>
+                <input type="text" class="quiz-input" id="quizAnswer" placeholder="請輸入你的答案">
+                <button class="quiz-btn" onclick="checkAnswer()">送出答案</button>
+                <p class="quiz-error" id="quizError">❌ 再想想看...</p>
+            </div>
+        </div>
+
+        <!-- 最終影片 -->
+        <div class="final-video" id="finalVideo">
+            <div class="stage-card">
+                <h2 style="color: #667eea; margin-bottom: 20px;">🎉 恭喜你挑戰成功！🎉</h2>
+                <p style="color: #666; margin-bottom: 20px;">現在，準備好接收贏家的獎品了嗎...</p>
+                
+                <video controls>
+                    <source src="YOUR_VIDEO_URL_HERE.mp4" type="video/mp4">
+                    您的瀏覽器不支援影片播放。
+                </video>
+                
+                <div class="final-message">
+                    <h2>💝 寫給你的話</h2>
+                    <p>
+                        寶寶，<br><br>
+                        雖然明天才是你的生日，但我就想給你一個難忘的一天。<br><br>
+                        其實我一直記得你說沒有男朋友認真幫妳慶生過的事情，所以我一直很努力想成為那個很稱職的男友，讓你過上一個幸福又難忘的生日，會是那個世界上最在乎你的每一舉一動的那個人。<br><br>
+                        另外，還有一件事情是，希望也許今天以後你可以對我更加信任跟依賴，其實除了想破頭擠進你的世界外，我更希望成為那個可以隨時接住在下降的你，也希望成為那個你永遠且唯一的避風港。<br><br>
+                        謝謝你一直陪伴在我身邊，<br>
+                        未來的每一天，我都想和你一起度過。<br><br>
+                        生日快樂！我愛你！永遠愛你！❤️<br><br>
+                        — 簡宇揚
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let completedStages = 0;
+        const totalStages = 5;
+        let challengerName = '';
+
+        const stages = [
+            {
+                title: '🎯 第一個任務',
+                clue: '曾經說好要一起牽手做的事情<br>你說想要我們單獨的時候來一次'
+            },
+            {
+                title: '🎯 第二個任務',
+                clue: '去年你帶我去印度<br>今年我帶你去…<br><span style="font-size: 0.9em; color: #999;">（沒有很異國的異國）</span>'
+            },
+            {
+                title: '🎯 第三個任務',
+                clue: '滿足你在新加坡的遺憾'
+            },
+            {
+                title: '🎯 第四個任務',
+                clue: '讓我帶你一起環遊台灣吧！'
+            },
+            {
+                title: '🎯 第五個任務',
+                clue: '雖然一起吃過<br>但你曾許願要單獨來吃一次'
+            }
+        ];
+
+        // 宣誓視窗邏輯
+        const nameInput = document.getElementById('challengerName');
+        const startBtn = document.getElementById('startChallenge');
+        const warning = document.getElementById('oathWarning');
+
+        nameInput.addEventListener('input', function() {
+            if (this.value.trim().length > 0) {
+                startBtn.disabled = false;
+                warning.style.display = 'none';
+            } else {
+                startBtn.disabled = true;
+            }
+        });
+
+        nameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim().length > 0) {
+                startChallenge();
+            }
+        });
+
+        startBtn.addEventListener('click', startChallenge);
+
+        function startChallenge() {
+            challengerName = nameInput.value.trim();
+            if (challengerName) {
+                localStorage.setItem('challengerName', challengerName);
+                document.getElementById('displayName').textContent = challengerName;
+                document.getElementById('oathOverlay').classList.add('hidden');
+                document.getElementById('mainContainer').classList.add('active');
+            } else {
+                warning.style.display = 'block';
+            }
+        }
+
+        window.onload = function() {
+            // 檢查是否已經宣誓過
+            const savedName = localStorage.getItem('challengerName');
+            const saved = localStorage.getItem('birthdayProgress');
+            
+            if (savedName) {
+                challengerName = savedName;
+                document.getElementById('displayName').textContent = challengerName;
+                document.getElementById('oathOverlay').classList.add('hidden');
+                document.getElementById('mainContainer').classList.add('active');
+                
+                if (saved) {
+                    completedStages = parseInt(saved);
+                    updateProgress();
+                    
+                    // 先解鎖並標記所有已完成的關卡
+                    for (let i = 1; i <= completedStages; i++) {
+                        if (i > 1) {
+                            unlockStage(i);
+                        }
+                        setTimeout(() => {
+                            const card = document.getElementById('stage' + i);
+                            if (card) {
+                                card.classList.remove('locked');
+                                card.classList.add('completed');
+                                const statusElement = card.querySelector('.stage-status');
+                                if (statusElement) {
+                                    statusElement.textContent = '✅';
+                                }
+                                const uploadBtn = card.querySelector('.upload-btn');
+                                if (uploadBtn) {
+                                    uploadBtn.disabled = true;
+                                }
+                            }
+                        }, i * 100);
+                    }
+                    
+                    // 解鎖下一關或顯示猜謎
+                    if (completedStages < totalStages) {
+                        setTimeout(() => {
+                            unlockStage(completedStages + 1);
+                        }, (completedStages + 1) * 100);
+                    } else {
+                        setTimeout(() => {
+                            showQuiz();
+                        }, (completedStages + 1) * 100);
+                    }
+                }
+            }
+        };
+
+        for (let i = 1; i <= totalStages; i++) {
+            const uploadElement = document.getElementById('upload' + i);
+            if (uploadElement) {
+                uploadElement.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            const preview = document.getElementById('preview' + i);
+                            preview.src = event.target.result;
+                            preview.style.display = 'block';
+                            document.getElementById('confirm' + i).style.display = 'block';
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+        }
+
+        function completeStage(stageNum) {
+            if (stageNum !== completedStages + 1) return;
+            
+            const card = document.getElementById('stage' + stageNum);
+            card.classList.add('completed');
+            card.querySelector('.stage-status').textContent = '✅';
+            card.querySelector('.upload-btn').disabled = true;
+            card.querySelector('.confirm-btn').style.display = 'none';
+            
+            completedStages++;
+            localStorage.setItem('birthdayProgress', completedStages);
+            updateProgress();
+            createConfetti();
+            
+            if (completedStages < totalStages) {
+                setTimeout(() => {
+                    unlockStage(completedStages + 1);
+                    document.getElementById('stage' + (completedStages + 1)).scrollIntoView({ 
+                        behavior: 'smooth', block: 'center' 
+                    });
+                }, 1000);
+            } else {
+                setTimeout(() => showQuiz(), 1500);
+            }
+        }
+
+        function unlockStage(stageNum) {
+            const card = document.getElementById('stage' + stageNum);
+            const stageData = stages[stageNum - 1];
+            
+            card.innerHTML = `
+                <div class="stage-header">
+                    <div class="stage-number">${stageNum}</div>
+                    <div class="stage-title">
+                        <h2>${stageData.title}</h2>
+                    </div>
+                    <div class="stage-status">🔓</div>
+                </div>
+                <div class="clue-box">
+                    <h3>💭 回憶線索</h3>
+                    <p>${stageData.clue}</p>
+                </div>
+                <div class="upload-section">
+                    <p style="text-align: center; color: #666; margin: 15px 0;">📸 到達目的地後，拍一張照片證明你成功了！</p>
+                    <input type="file" id="upload${stageNum}" accept="image/*">
+                    <button class="upload-btn" onclick="document.getElementById('upload${stageNum}').click()">📷 上傳任務照片</button>
+                    <img class="photo-preview" id="preview${stageNum}">
+                    <button class="confirm-btn" id="confirm${stageNum}" onclick="completeStage(${stageNum})">✓ 完成任務</button>
+                </div>
+            `;
+            
+            card.classList.remove('locked');
+            
+            document.getElementById('upload' + stageNum).addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const preview = document.getElementById('preview' + stageNum);
+                        preview.src = event.target.result;
+                        preview.style.display = 'block';
+                        document.getElementById('confirm' + stageNum).style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function updateProgress() {
+            const percentage = (completedStages / totalStages) * 100;
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = completedStages + '/' + totalStages + ' 完成';
+        }
+
+        function showQuiz() {
+            document.getElementById('quizSection').style.display = 'block';
+            document.getElementById('quizSection').scrollIntoView({ 
+                behavior: 'smooth', block: 'center' 
+            });
+        }
+
+        function checkAnswer() {
+            const answer = document.getElementById('quizAnswer').value.trim();
+            const correctAnswers = ['女朋友', '女友', '老婆', '寶貝', '女人', '愛人', '對象'];
+            
+            const isCorrect = correctAnswers.some(correct => 
+                answer.toLowerCase().includes(correct.toLowerCase())
+            );
+            
+            if (isCorrect) {
+                createMassiveConfetti();
+                setTimeout(() => showFinalVideo(), 500);
+            } else {
+                const errorMsg = document.getElementById('quizError');
+                errorMsg.style.display = 'block';
+                setTimeout(() => {
+                    errorMsg.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        function showFinalVideo() {
+            document.getElementById('quizSection').style.display = 'none';
+            document.getElementById('finalVideo').style.display = 'block';
+            document.getElementById('finalVideo').scrollIntoView({ 
+                behavior: 'smooth', block: 'start' 
+            });
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        function createMassiveConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    confetti.style.width = confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 30);
+            }
+        }
+
+        function resetProgress() {
+            if (confirm('確定要重置所有進度嗎？')) {
+                localStorage.removeItem('birthdayProgress');
+                localStorage.removeItem('challengerName');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
