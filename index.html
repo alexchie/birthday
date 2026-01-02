@@ -524,8 +524,8 @@
                 <h2 style="color: #667eea; margin-bottom: 20px;">🎉 恭喜你挑戰成功！🎉</h2>
                 <p style="color: #666; margin-bottom: 20px;">現在，準備好接收贏家的獎品了嗎...</p>
                 
-                <video controls>
-                    <source src="YOUR_VIDEO_URL_HERE.mp4" type="video/mp4">
+                <video controls style="width: 100%; max-width: 600px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin: 20px 0;">
+                    <source src="https://drive.google.com/uc?export=download&id=1rL6LSN_pMsXUfW5OmQ_GSiWt7YPhJiO8" type="video/mp4">
                     您的瀏覽器不支援影片播放。
                 </video>
                 
@@ -609,54 +609,20 @@
         }
 
         window.onload = function() {
-            // 檢查是否已經宣誓過
-            const savedName = localStorage.getItem('challengerName');
-            const saved = localStorage.getItem('birthdayProgress');
+            // 每次刷新都清除所有進度
+            localStorage.removeItem('birthdayProgress');
+            localStorage.removeItem('challengerName');
             
-            if (savedName) {
-                challengerName = savedName;
-                document.getElementById('displayName').textContent = challengerName;
-                document.getElementById('oathOverlay').classList.add('hidden');
-                document.getElementById('mainContainer').classList.add('active');
-                
-                if (saved) {
-                    completedStages = parseInt(saved);
-                    updateProgress();
-                    
-                    // 先解鎖並標記所有已完成的關卡
-                    for (let i = 1; i <= completedStages; i++) {
-                        if (i > 1) {
-                            unlockStage(i);
-                        }
-                        setTimeout(() => {
-                            const card = document.getElementById('stage' + i);
-                            if (card) {
-                                card.classList.remove('locked');
-                                card.classList.add('completed');
-                                const statusElement = card.querySelector('.stage-status');
-                                if (statusElement) {
-                                    statusElement.textContent = '✅';
-                                }
-                                const uploadBtn = card.querySelector('.upload-btn');
-                                if (uploadBtn) {
-                                    uploadBtn.disabled = true;
-                                }
-                            }
-                        }, i * 100);
-                    }
-                    
-                    // 解鎖下一關或顯示猜謎
-                    if (completedStages < totalStages) {
-                        setTimeout(() => {
-                            unlockStage(completedStages + 1);
-                        }, (completedStages + 1) * 100);
-                    } else {
-                        setTimeout(() => {
-                            showQuiz();
-                        }, (completedStages + 1) * 100);
-                    }
-                }
-            }
+            // 重置變數
+            completedStages = 0;
+            challengerName = '';
+            
+            // 確保顯示宣誓視窗
+            document.getElementById('oathOverlay').classList.remove('hidden');
+            document.getElementById('mainContainer').classList.remove('active');
+            
+            // 重置進度條
+            updateProgress();
         };
 
         for (let i = 1; i <= totalStages; i++) {
